@@ -1,0 +1,54 @@
+server:
+  port: 8084
+  # Bind on every interface so the system is reachable from other machines on the
+  # network. This is Spring Boot's default when server.address is unset, but stating it
+  # makes the intent explicit and gives one place to lock it down: set SERVER_ADDRESS to
+  # 127.0.0.1 to make this service loopback-only again.
+  address: ${SERVER_ADDRESS:0.0.0.0}
+
+spring:
+  application:
+    name: comment-service
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/comment_db?createDatabaseIfNotExist=true&serverTimezone=UTC
+    username: ${DB_USER:its}
+    password: "${DB_PASSWORD:Its#Tracker2026!}"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: false
+
+its:
+  seed:
+    # Loads development comment threads on an empty table.
+    enabled: ${SEED_ENABLED:true}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+springdoc:
+  # Published under this service's own gateway route, so one route reaches both the API
+  # and its documentation. Left at the default /v3/api-docs the gateway would have to
+  # carry a second route per service purely for docs.
+  api-docs:
+    path: /api/comments/v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    com.its.comment: INFO
